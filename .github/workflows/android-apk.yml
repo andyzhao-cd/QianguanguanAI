@@ -1,3 +1,4 @@
+
 name: Build QianGuanguanAI APK
 
 on:
@@ -10,6 +11,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -20,18 +22,23 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-    - name: Set up Android SDK
-  run: |
-    SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
-    yes | "$SDKMANAGER" --licenses
-    "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Set up Android SDK
+        shell: bash
+        run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager not found"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
-      - name: Unpack build package
+      - name: Extract build package
         run: |
           unzip -q QianGuanguanAI_mobile_cloud_build.zip -d package
           unzip -q package/QianGuanguanAI_cloudbuild/QianGuanguanAI_source.zip -d project
